@@ -18,3 +18,14 @@ tools/humming-lab/web/*.d.ts
 tools/humming-lab/web/*.tsbuildinfo
 tools/humming-lab/reports/*.json
 
+# iOS / Xcode
+xcuserdata/
+*.xcuserstate
+DerivedData/
+
+# Reports & Screenshots (user data)
+reports/
+screenshots/
+
+# Netlify
+.netlify/

@@ -85,8 +85,10 @@ import {
 import { useEditor } from "./useEditor";
 import { usePwa } from "./usePwa";
 import { useSwipe } from "./useSwipe";
+import { oxTelemetry } from "../telemetry/oxTelemetry";
 
 const views = ["简谱", "卷帘", "五线谱"];
+const viewKeys = ["jianpu", "pianoroll", "staff"];
 const PianoRoll = lazy(() =>
   import("./ScoreViews").then((module) => ({ default: module.PianoRoll })),
 );
@@ -107,6 +109,14 @@ export function App() {
   const { project, plan, cursor, transport, notify } = editor;
   const [view, setView] = useState(0),
     [busy, setBusy] = useState("");
+  const prevViewRef = useRef(0);
+  useEffect(() => {
+    if (prevViewRef.current === view) return;
+    prevViewRef.current = view;
+    const key = viewKeys[view] ?? "jianpu";
+    oxTelemetry.track("view_switch", { view: key });
+    oxTelemetry.trackScreen(`editor_${key}`);
+  }, [view]);
   const busyRef = useRef(false);
   const [files, setFiles] = useState<ProjectSummary[] | null>(null),
     [nameAction, setNameAction] = useState<
@@ -219,6 +229,11 @@ export function App() {
         { history: false, keepPlaying: true },
       );
     void requestPersistentStorage();
+    oxTelemetry.track(copyName ? "project_save_as" : "project_save", {
+      result: "success",
+      track_count: next.tracks.length,
+      section_count: next.sections.length,
+    });
     notify(`已保存 ${next.name} · v${next.version}`);
   }
   const openFiles = () =>
@@ -238,9 +253,10 @@ export function App() {
       tracks: [...p.tracks, track],
       activeTrackId: track.id,
     }));
+    oxTelemetry.track("track_add", { track_type: type });
     setView(0);
   }
-  async function attachAudio(file: File, sectionId: string, offset: number) {
+  async function attachAudio(file: File, sectionId: string, offset: number, source: "file" | "record" = "file") {
     const imported = await createImportedClipInfo(file);
     imported.meta.startOffsetSec = Math.max(
       -imported.meta.durationSec + 0.01,
@@ -261,6 +277,11 @@ export function App() {
         activeTrackId: track.id,
       };
     });
+    oxTelemetry.track("audio_import", {
+      source,
+      result: "success",
+      duration_ms: Math.round(imported.meta.durationSec * 1000),
+    });
     setView(0);
     notify(`已添加 ${file.name}`);
   }
@@ -268,7 +289,9 @@ export function App() {
     file: File,
     sectionId: string,
     trackId: string,
+    source: "mic" | "file" = "mic",
   ) {
+    const t0 = performance.now();
     const section = editor.current.current.sections.find(
         (s) => s.id === sectionId,
       ),
@@ -279,6 +302,7 @@ export function App() {
       section.bpm,
       KEY_OFFSETS[section.keySignature] + track.transposeSemitone,
     );
+    const durationMs = Math.max(0, Math.round(performance.now() - t0));
     editor.change((p) => {
       const selected = selectSection(p, sectionId);
       return {
@@ -296,6 +320,17 @@ export function App() {
         ),
       };
     });
+    oxTelemetry.track("humming_result", {
+      source,
+      result: result.noteCount > 0 ? "success" : "empty",
+      note_count: result.noteCount,
+      truncated: result.truncated,
+      duration_ms: durationMs,
+    });
+    oxTelemetry.recordPerf("humming_transcribe", durationMs, result.noteCount > 0, {
+      source,
+      note_count: result.noteCount,
+    });
     setView(0);
     notify(
       `已追加 ${result.noteCount} 个音符${result.truncated ? "（录音前 15 秒）" : ""}`,
@@ -308,22 +343,31 @@ export function App() {
       track = activeTrack?.id;
     editor.halt();
     void run(kind === "audio" ? "正在导入音频" : "正在识别旋律", async () => {
-      if (kind === "audio") await attachAudio(file, section, 0);
-      else if (track) await appendTranscription(file, section, track);
+      if (kind === "audio") await attachAudio(file, section, 0, "file");
+      else if (track) {
+        oxTelemetry.track("humming_start", { source: "file" });
+        await appendTranscription(file, section, track, "file");
+      }
     });
   }
   const exportFile = (kind: "wav" | "midi" | "archive" | "share") =>
     void run(kind === "archive" ? "正在备份工程" : "正在导出", async () => {
+      const t0 = performance.now();
       const snapshot = editor.current.current,
         name = safeName(snapshot.name);
       if (kind === "archive") {
         downloadBlob(await exportArchive(snapshot), `${name}.vibe`);
+        const ms = Math.round(performance.now() - t0);
+        oxTelemetry.track("archive_export", { result: "success", duration_ms: ms });
+        oxTelemetry.recordPerf("archive_export", ms, true);
         notify("工程备份已导出，包含全部音频");
       } else if (kind === "midi") {
         downloadBlob(
           new Blob([exportMidi(snapshot) as BlobPart], { type: "audio/midi" }),
           `${name}.mid`,
         );
+        const ms = Math.round(performance.now() - t0);
+        oxTelemetry.track("export_midi", { result: "success", duration_ms: ms });
         notify(
           snapshot.sections.some((s) =>
             s.tracks.some((t) => t.type === "audio"),
@@ -334,18 +378,25 @@ export function App() {
       } else {
         const blob = await renderProjectWav(snapshot, loadAudioClipBlob),
           file = new File([blob], `${name}.wav`, { type: "audio/wav" });
+        const ms = Math.round(performance.now() - t0);
         if (kind === "share" && navigator.canShare?.({ files: [file] })) {
           try {
             await navigator.share({ files: [file], title: snapshot.name });
+            oxTelemetry.track("share_wav", { result: "success", duration_ms: ms });
+            oxTelemetry.recordPerf("export_wav", ms, true);
             notify("WAV 已分享");
           } catch (error) {
             if ((error as DOMException).name !== "AbortError") {
               downloadBlob(blob, file.name);
+              oxTelemetry.track("export_wav", { result: "success", fallback: "share", duration_ms: ms });
+              oxTelemetry.recordPerf("export_wav", ms, true);
               notify("分享不可用，WAV 已下载");
             }
           }
         } else {
           downloadBlob(blob, file.name);
+          oxTelemetry.track("export_wav", { result: "success", duration_ms: ms });
+          oxTelemetry.recordPerf("export_wav", ms, true);
           notify("WAV 已导出");
         }
       }
@@ -393,6 +444,11 @@ export function App() {
         return;
       }
       phase("recording");
+      if (recordMode === "humming") {
+        oxTelemetry.track("humming_start", { source: "mic" });
+      } else {
+        oxTelemetry.track("audio_record_start", { accompaniment });
+      }
       if (recordMode === "audio" && accompaniment) {
         const started = performance.now();
         await editor.play(cursor);
@@ -402,8 +458,14 @@ export function App() {
     } catch (error) {
       if (controller.signal.aborted) return;
       phase("idle");
+      const denied = (error as DOMException).name === "NotAllowedError";
+      if (denied) {
+        oxTelemetry.track("humming_permission_denied", { mode: recordMode ?? "humming" });
+      } else {
+        oxTelemetry.recordError("RecordStartError", "begin_record", { mode: recordMode ?? "humming" });
+      }
       setRecordError(
-        (error as DOMException).name === "NotAllowedError"
+        denied
           ? "麦克风权限未开启。可以在浏览器设置中允许录音，或导入已有音频。"
           : error instanceof Error
             ? error.message
@@ -420,13 +482,14 @@ export function App() {
         target = recordTarget.current;
       if (recordingSignal.current?.signal.aborted) return;
       if (recordMode === "humming")
-        await appendTranscription(file, target.section, target.track);
-      else await attachAudio(file, target.section, target.offset);
+        await appendTranscription(file, target.section, target.track, "mic");
+      else await attachAudio(file, target.section, target.offset, "record");
       recorder.current = undefined;
       phase("idle");
       setRecordMode(null);
     } catch (error) {
       phase("idle");
+      oxTelemetry.recordError("RecordFinishError", "finish_record", { mode: recordMode ?? "humming" });
       setRecordError(error instanceof Error ? error.message : "录音处理失败");
     }
   }
@@ -507,6 +570,7 @@ export function App() {
                     void run("新建工程", async () => {
                       await saveProject(editor.current.current);
                       editor.restore(createDefaultProject());
+                      oxTelemetry.track("project_new");
                       setView(0);
                       notify("已新建工程，原草稿保留在工程列表");
                     });
@@ -761,6 +825,7 @@ export function App() {
                   message: `删除「${part.section.name}」及其中的音轨？`,
                   action: () => {
                     editor.change(removeSection);
+                    oxTelemetry.track("section_delete");
                     editor.halt(true);
                   },
                 })
@@ -772,6 +837,7 @@ export function App() {
               disabled={locked || project.sections.length >= 100}
               onClick={() => {
                 editor.change(addSection);
+                oxTelemetry.track("section_add");
                 editor.halt(true);
               }}
             />
@@ -1135,6 +1201,7 @@ export function App() {
               const imported = await importArchive(file);
               await saveProject(editor.current.current);
               editor.restore(touchProject(imported));
+              oxTelemetry.track("archive_import", { result: "success" });
               notify("工程已导入");
             });
         }}
@@ -1161,6 +1228,7 @@ export function App() {
                         if (file.id !== editor.current.current.id)
                           await saveProject(editor.current.current);
                         editor.restore(loaded, true);
+                        oxTelemetry.track("project_load", { result: "success" });
                         setFiles(null);
                         setView(0);
                       })
@@ -1186,6 +1254,7 @@ export function App() {
                         message: `删除「${file.name}」的保存版本？当前编辑草稿会保留。`,
                         action: async () => {
                           await deleteProject(file.id);
+                          oxTelemetry.track("project_delete", { result: "success" });
                           setFiles(await listProjects());
                         },
                       })
@@ -1250,9 +1319,16 @@ export function App() {
             try {
               const result = generateSmartChords(part.section, mode, option);
               editor.updateTrack(activeTrack.id, { notation: result.notation });
+              oxTelemetry.track("smart_chord_generate", {
+                result: "success",
+                mode,
+                option,
+                bars: result.bars,
+              });
               notify(`已生成 ${result.bars} 小节和弦`);
               setSmart(false);
             } catch (error) {
+              oxTelemetry.track("smart_chord_generate", { result: "fail", mode });
               notify(error instanceof Error ? error.message : "生成失败");
             }
           }}

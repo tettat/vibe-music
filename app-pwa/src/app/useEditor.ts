@@ -8,6 +8,7 @@ import {
   touchProject,
 } from "../domain/project";
 import { playProject, type PlayerHandle } from "../audio/engine";
+import { oxTelemetry } from "../telemetry/oxTelemetry";
 import {
   loadAudioClipBlob,
   loadAutosavedProject,
@@ -28,7 +29,8 @@ export function useEditor() {
   const [cursor, setCursor] = useState(0);
   const [plainModeToken, setPlainModeToken] = useState(0);
   const cursorRef = useRef(0),
-    transportRef = useRef(transport);
+    transportRef = useRef(transport),
+    playStartMsRef = useRef<number | null>(null);
   const player = useRef<PlayerHandle>(),
     pending = useRef<AbortController>();
   const undoStack = useRef<Project[]>([]),
@@ -100,12 +102,22 @@ export function useEditor() {
   }, [ready]);
 
   function halt(reset = false) {
+    const startedAt = playStartMsRef.current;
+    playStartMsRef.current = null;
+    const wasPlaying = transportRef.current === "playing";
     pending.current?.abort();
     pending.current = undefined;
     player.current?.stop(false);
     player.current = undefined;
     if (reset) moveCursor(0);
-    changeTransport(reset || cursorRef.current === 0 ? "stopped" : "paused");
+    const nextState = reset || cursorRef.current === 0 ? "stopped" : "paused";
+    changeTransport(nextState);
+    if (wasPlaying && startedAt !== null) {
+      const durationMs = Math.max(0, Date.now() - startedAt);
+      const ev = nextState === "stopped" ? "play_stop" : "play_pause";
+      oxTelemetry.track(ev, { duration_ms: durationMs });
+      oxTelemetry.recordPerf(ev, durationMs, true);
+    }
   }
 
   function stop() {
@@ -196,6 +208,13 @@ export function useEditor() {
         start,
         () => {
           if (!controller.signal.aborted) {
+            const startedAt = playStartMsRef.current;
+            playStartMsRef.current = null;
+            if (startedAt !== null) {
+              const durationMs = Math.max(0, Date.now() - startedAt);
+              oxTelemetry.track("play_complete", { duration_ms: durationMs });
+              oxTelemetry.recordPerf("play_complete", durationMs, true);
+            }
             player.current = undefined;
             pending.current = undefined;
             stop();
@@ -208,10 +227,16 @@ export function useEditor() {
         return;
       }
       player.current = handle;
+      playStartMsRef.current = Date.now();
       changeTransport("playing");
+      oxTelemetry.track("play_start", {
+        track_count: snapshot.tracks.length,
+        bpm: snapshot.bpm,
+      });
     } catch (error) {
       if (controller.signal.aborted) return;
       changeTransport("stopped");
+      oxTelemetry.recordError("PlayStartError", "play_start");
       setStatus(error instanceof Error ? error.message : "播放失败");
     }
   }

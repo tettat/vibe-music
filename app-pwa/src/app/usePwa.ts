@@ -1,5 +1,6 @@
 import { useEffect, useState } from "react";
 import { useRegisterSW } from "virtual:pwa-register/react";
+import { oxTelemetry } from "../telemetry/oxTelemetry";
 
 interface InstallPrompt extends Event {
   prompt: () => Promise<void>;
@@ -24,6 +25,7 @@ export function usePwa() {
     const finish = () => {
       setInstalled(true);
       setPrompt(undefined);
+      oxTelemetry.track("pwa_installed");
     };
     const status = () => setOnline(navigator.onLine);
     window.addEventListener("beforeinstallprompt", capture);
@@ -45,7 +47,8 @@ export function usePwa() {
     install: async () => {
       if (prompt) {
         await prompt.prompt();
-        await prompt.userChoice;
+        const choice = await prompt.userChoice;
+        oxTelemetry.track("pwa_install_prompt", { outcome: choice.outcome });
         setPrompt(undefined);
       }
     },

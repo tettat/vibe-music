@@ -1,0 +1,41 @@
+{
+  "name": "vibe-music-pwa",
+  "private": true,
+  "version": "0.2.0",
+  "packageManager": "pnpm@10.13.1",
+  "type": "module",
+  "scripts": {
+    "dev": "vite",
+    "build": "tsc --noEmit -p tsconfig.json && vite build",
+    "preview": "vite preview --host 0.0.0.0",
+    "test": "tsx --test tests/*.test.ts",
+    "test:e2e": "playwright test",
+    "format": "prettier --write src tests *.ts *.json index.html"
+  },
+  "dependencies": {
+    "fflate": "0.8.3",
+    "lucide-react": "^0.468.0",
+    "midi-file": "1.2.4",
+    "pitchfinder": "2.3.2",
+    "react": "^18.3.1",
+    "react-dom": "^18.3.1",
+    "vexflow": "4.2.5",
+    "vite-plugin-pwa": "^1.0.3",
+    "workbox-window": "7.4.0"
+  },
+  "devDependencies": {
+    "@playwright/test": "1.55.0",
+    "@types/react": "^18.3.12",
+    "@types/react-dom": "^18.3.1",
+    "@vitejs/plugin-react": "^4.7.0",
+    "prettier": "3.6.2",
+    "tsx": "4.20.5",
+    "typescript": "^5.6.3",
+    "vite": "^6.4.3"
+  },
+  "pnpm": {
+    "onlyBuiltDependencies": [
+      "esbuild"
+    ]
+  }
+}

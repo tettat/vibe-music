@@ -1,0 +1,1093 @@
+/* Phone layout follows the native editor; desktop keeps its wider work surface. */
+@media (max-width: 760px) {
+  :root {
+    color: #594b42;
+    background: #fffcf8;
+    --paper: #fffcf8;
+    --soft: #f9f3ee;
+    --border: #e8dcd2;
+    --muted: #8c725a;
+    --accent: #b8654f;
+    --coral: #cd866f;
+    --chip: #f4e2d9;
+    --chip-selected: #e8b9a6;
+    --selected-surface: #f7e7de;
+    --segment: #edeae6;
+    --segment-selected: #fff;
+    --ink: #594b42;
+  }
+  .native-only {
+    display: initial;
+  }
+  .studio-shell {
+    padding: 0 0 env(safe-area-inset-bottom);
+    background: var(--paper);
+  }
+  button,
+  input,
+  select,
+  textarea {
+    color: var(--ink);
+    border-color: var(--border);
+    background: var(--paper);
+  }
+  button:hover {
+    background: var(--soft);
+    border-color: var(--border);
+  }
+  input:focus-visible,
+  select:focus-visible,
+  textarea:focus-visible {
+    outline-color: var(--accent);
+  }
+  .icon-button {
+    background: transparent;
+    border-color: transparent;
+  }
+  .app-header {
+    min-height: 0;
+    gap: 8px;
+    padding: calc(12px + env(safe-area-inset-top)) 18px 9px;
+    border: 0;
+  }
+  .brand img,
+  .brand small,
+  .brand-space {
+    display: none;
+  }
+  .app-header .brand > span {
+    font-size: 24px;
+    font-weight: 850;
+    font-style: italic;
+    color: var(--accent);
+    line-height: 1.3;
+  }
+  .header-status {
+    gap: 5px;
+  }
+  .autosave,
+  .offline-badge {
+    font-size: 11px;
+    color: var(--muted);
+  }
+  .autosave.error {
+    color: #bd5345;
+  }
+  .control-band {
+    padding: 0 18px 14px;
+    border: 0;
+    border-bottom: 8px solid var(--soft);
+  }
+  .project-row {
+    display: grid;
+    grid-template-columns: auto minmax(0, 1fr) auto;
+    gap: 3px 8px;
+  }
+  .file-menu {
+    grid-column: 1;
+    grid-row: 1;
+  }
+  .file-menu summary {
+    min-height: 40px;
+    padding: 7px 9px;
+    gap: 5px;
+    font-size: 15px;
+    background: var(--chip-selected);
+    border: 0;
+    border-radius: 8px;
+  }
+  .file-menu summary > svg:last-child {
+    display: none;
+  }
+  .file-menu[open] > summary {
+    background: var(--chip-selected);
+  }
+  .menu-panel {
+    background: var(--paper);
+    border-color: var(--border);
+    max-height: min(500px, calc(100dvh - 140px));
+    overflow-y: auto;
+  }
+  .menu-panel button {
+    font-size: 15px;
+    min-height: 42px;
+  }
+  .project-title {
+    grid-column: 2;
+    grid-row: 1;
+    min-height: 40px;
+    gap: 1px;
+    background: transparent;
+  }
+  .project-title strong {
+    font-size: 17px;
+    line-height: 1.35;
+  }
+  .project-title small {
+    font-size: 12px;
+    color: var(--muted);
+  }
+  .transport {
+    grid-column: 3;
+    grid-row: 1;
+    padding: 0;
+    gap: 4px;
+  }
+  .transport .icon-button {
+    min-width: 42px;
+    width: 42px;
+    height: 40px;
+    border-radius: 8px;
+  }
+  .transport .play-button {
+    background: var(--accent);
+    border-color: var(--accent);
+    color: #fff;
+  }
+  .transport .play-button svg {
+    width: 20px;
+    height: 20px;
+  }
+  .transport .icon-button:last-child {
+    background: var(--chip);
+    color: var(--accent);
+  }
+  .project-version {
+    grid-column: 1 / 3;
+    grid-row: 2;
+    align-self: center;
+    font-size: 12px;
+    color: var(--muted);
+  }
+  .history-actions {
+    grid-column: 3;
+    grid-row: 2;
+    justify-content: flex-end;
+    gap: 0;
+  }
+  .history-actions .toolbar-divider {
+    display: none;
+  }
+  .history-actions .icon-button {
+    width: 29px;
+    min-width: 29px;
+    height: 30px;
+    min-height: 30px;
+    color: var(--muted);
+  }
+  .history-actions svg {
+    width: 16px;
+  }
+  input[type="range"] {
+    height: 32px;
+  }
+  input[type="range"]::-webkit-slider-runnable-track {
+    height: 4px;
+    background: linear-gradient(
+      to right,
+      var(--coral) var(--range-progress, 0%),
+      var(--border) var(--range-progress, 0%)
+    );
+  }
+  input[type="range"]::-webkit-slider-thumb {
+    width: 25px;
+    height: 25px;
+    margin-top: -10.5px;
+    background: #fff;
+    border: 1px solid #e8e1da;
+    box-shadow: 0 2px 5px #493c3026;
+  }
+  input[type="range"]::-moz-range-track {
+    background: var(--border);
+  }
+  input[type="range"]::-moz-range-progress {
+    background: var(--coral);
+  }
+  input[type="range"]::-moz-range-thumb {
+    width: 23px;
+    height: 23px;
+    background: #fff;
+    border: 1px solid #e8e1da;
+  }
+  .transport-position {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto;
+    gap: 0 5px;
+    margin-top: 0;
+  }
+  .transport-position > input {
+    grid-column: 1 / -1;
+    grid-row: 1;
+    width: 100%;
+    height: 22px;
+    margin: 0;
+  }
+  .transport-position > input::-webkit-slider-thumb {
+    width: 12px;
+    height: 12px;
+    margin-top: -4px;
+    background: var(--coral);
+    border: 0;
+    box-shadow: none;
+  }
+  .transport-position > span {
+    grid-column: 1;
+    grid-row: 2;
+    font-size: 12px;
+    color: var(--muted);
+  }
+  .transport-position > output {
+    grid-column: 2;
+    grid-row: 2;
+    min-width: 0;
+    font-size: 10px;
+    color: var(--muted);
+  }
+  .transport-position > output span {
+    color: inherit;
+  }
+  .section-row {
+    gap: 5px;
+    margin-top: 8px;
+  }
+  .field-label {
+    font-size: 15px;
+    color: var(--ink);
+    margin-right: 3px;
+  }
+  .section-tabs {
+    gap: 6px;
+    scrollbar-width: none;
+  }
+  .section-tabs button {
+    min-height: 38px;
+    padding: 6px 10px;
+    font-size: 15px;
+    color: var(--ink);
+    background: var(--chip);
+    border-radius: 8px;
+  }
+  .section-tabs button small {
+    display: none;
+  }
+  .section-tabs button[aria-selected="true"] {
+    background: var(--chip-selected);
+    color: var(--ink);
+  }
+  .section-row > .icon-button {
+    width: 34px;
+    min-width: 34px;
+    height: 38px;
+    min-height: 38px;
+    background: var(--chip);
+    border-radius: 8px;
+  }
+  .section-row > .icon-button:first-of-type {
+    background: transparent;
+  }
+  .section-row > .icon-button svg {
+    width: 17px;
+  }
+  .musical-settings {
+    display: grid;
+    grid-template-columns: auto minmax(0, 1fr);
+    gap: 6px 14px;
+    margin-top: 7px;
+  }
+  .musical-settings label,
+  .meter-field {
+    font-size: 15px;
+    color: var(--ink);
+  }
+  .bpm-field {
+    grid-column: 1 / -1;
+    gap: 3px;
+    min-height: 38px;
+  }
+  .bpm-field > input[type="number"] {
+    width: 42px;
+    min-height: 36px;
+    font-size: 16px;
+    border: 0;
+    padding: 3px;
+    background: transparent;
+    appearance: textfield;
+    -moz-appearance: textfield;
+  }
+  .bpm-field > input::-webkit-inner-spin-button {
+    -webkit-appearance: none;
+  }
+  .bpm-field > input[type="range"] {
+    margin-left: 12px;
+    max-width: none;
+    width: 0;
+  }
+  .musical-settings select {
+    min-height: 40px;
+    min-width: 46px;
+    padding: 6px;
+    font-size: 16px;
+    border: 0;
+    background: var(--chip);
+    border-radius: 8px;
+  }
+  .key-field {
+    gap: 5px;
+    padding-left: 10px;
+    border-radius: 8px;
+    background: var(--chip-selected);
+  }
+  .key-field select {
+    background: transparent;
+    min-width: 54px;
+  }
+  .meter-field {
+    gap: 6px;
+  }
+  .project-context {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 2px 14px;
+    margin-top: 8px;
+    font-size: 12px;
+    color: var(--muted);
+  }
+  .project-context > span:first-child {
+    color: var(--ink);
+  }
+  .workspace {
+    display: flex;
+    flex-direction: column;
+    gap: 0;
+    padding-top: 0;
+  }
+  .editor-panel {
+    border: 0;
+    background: var(--paper);
+  }
+  .track-quick-selector {
+    gap: 8px;
+    padding: 12px 18px 8px;
+    border: 0;
+    background: transparent;
+    scrollbar-width: none;
+  }
+  .track-quick-selector button {
+    min-height: 38px;
+    padding: 6px 12px;
+    font-size: 15px;
+    color: var(--ink);
+    background: var(--chip);
+    border-radius: 8px;
+  }
+  .track-quick-selector button svg {
+    color: var(--native-track-color);
+  }
+  .track-quick-selector button[aria-selected="true"] {
+    background: var(--chip-selected);
+    color: var(--ink);
+    box-shadow: none;
+  }
+  .view-tabs {
+    margin: 4px 18px 8px;
+    padding: 3px;
+    gap: 2px;
+    background: var(--segment);
+    border: 0;
+    border-radius: 8px;
+  }
+  .view-tabs button {
+    min-height: 34px;
+    font-size: 15px;
+    border: 0;
+    border-radius: 6px;
+    color: var(--ink);
+  }
+  .view-tabs button[aria-selected="true"] {
+    background: var(--segment-selected);
+    color: var(--ink);
+    box-shadow: 0 1px 4px #3027211f;
+  }
+  .notation-editor {
+    display: flex;
+    flex-direction: column;
+    padding: 9px 18px 12px;
+  }
+  .notation-editor > .view-heading {
+    order: 0;
+    margin-bottom: 4px;
+    min-height: 44px;
+  }
+  .notation-editor .view-heading > .inline {
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 1px;
+  }
+  .view-heading h2 {
+    font-size: 18px;
+  }
+  .view-heading .muted {
+    font-size: 12px;
+    max-width: min(240px, calc(100vw - 100px));
+    color: var(--muted);
+  }
+  .notation-editor .view-heading > .icon-button {
+    width: 40px;
+    min-width: 40px;
+    height: 38px;
+    background: var(--chip);
+    border-radius: 8px;
+  }
+  .notation-tools {
+    display: contents;
+  }
+  .notation-tools > .inline,
+  .notation-tools > .text-command {
+    order: 1;
+    align-self: flex-start;
+    gap: 8px;
+    margin: 7px 0;
+  }
+  .notation-tools .text-command,
+  .notation-tools .import-humming {
+    width: auto;
+    min-height: 40px;
+    height: auto;
+    padding: 7px 12px;
+    gap: 6px;
+    font-size: 15px;
+    background: var(--chip);
+    border: 0;
+    border-radius: 8px;
+  }
+  .notation-tools .text-command {
+    background: var(--chip-selected);
+  }
+  .notation-mode {
+    order: 5;
+    align-self: flex-end;
+    margin: 10px 0 0;
+  }
+  .segmented {
+    background: var(--segment);
+    border-color: var(--border);
+    border-radius: 8px;
+  }
+  .segmented.small button {
+    min-height: 34px;
+    padding: 5px 13px;
+    font-size: 14px;
+    color: var(--ink);
+  }
+  .segmented button[aria-pressed="true"] {
+    background: var(--segment-selected);
+    color: var(--ink);
+    border-color: transparent;
+  }
+  .notation-input {
+    order: 2;
+    min-height: 170px;
+    height: clamp(170px, 22svh, 220px);
+    max-height: none;
+    resize: none;
+    font-size: 21px;
+    line-height: 2;
+    padding: 14px 2px;
+    color: var(--ink);
+    background: transparent;
+    border: 0;
+    border-radius: 0;
+  }
+  .bubble-stage {
+    order: 2;
+    min-height: clamp(170px, 22svh, 220px);
+    padding: 14px 0;
+  }
+  .note-bubble {
+    background: var(--soft);
+    border-color: var(--border);
+    color: var(--ink);
+  }
+  .note-bubble small {
+    color: var(--muted);
+  }
+  .note-bubble.sounding {
+    background: var(--accent);
+    border-color: var(--accent);
+    color: #fff;
+  }
+  .note-bubble.sounding small {
+    color: #fff;
+  }
+  .quick-input {
+    order: 3;
+    padding: 6px 0 0;
+  }
+  .melody-notation .note-keys,
+  .chord-notation .note-keys,
+  .root-select {
+    display: none;
+  }
+  .quick-row.native-root-keys {
+    display: flex;
+  }
+  .quick-row {
+    gap: 8px;
+    padding-bottom: 8px;
+    scrollbar-width: none;
+    overscroll-behavior-x: contain;
+    touch-action: pan-x pan-y;
+  }
+  .token-key,
+  .note-keys .token-key {
+    min-height: 36px;
+    padding: 6px 10px;
+    gap: 5px;
+    border: 0;
+    border-radius: 8px;
+    font-size: 15px;
+    font-weight: 400;
+    background: var(--chip);
+  }
+  .token-key[aria-pressed="true"] {
+    background: var(--chip-selected);
+  }
+  .token-preview {
+    display: inline;
+    font-size: 13px;
+    white-space: pre;
+  }
+  .diagnostics {
+    order: 4;
+    font-size: 12px;
+    gap: 3px 10px;
+  }
+  .diagnostics button,
+  .diagnostics .success-text {
+    font-size: 13px;
+    min-height: 28px;
+  }
+  .diagnostics > span:last-child {
+    font-size: 11px;
+    color: var(--muted);
+  }
+  .editor-footer {
+    padding: 3px 18px 10px;
+    font-size: 11px;
+    border: 0;
+    color: var(--muted);
+  }
+  .page-indicators {
+    gap: 0;
+  }
+  .page-indicators button {
+    width: 24px;
+    min-height: 28px;
+    height: 28px;
+    background: transparent;
+    color: var(--border);
+  }
+  .page-indicators button[aria-pressed="true"] {
+    background: transparent;
+    color: var(--accent);
+  }
+  .page-indicators button::after {
+    content: "";
+    width: 5px;
+    height: 5px;
+    border-radius: 50%;
+    background: currentColor;
+  }
+  .track-dock {
+    padding: 14px 18px;
+    border-top: 8px solid var(--soft);
+  }
+  .dock-heading {
+    gap: 8px;
+    margin-bottom: 10px;
+  }
+  .dock-heading h2 {
+    font-size: 18px;
+  }
+  .dock-heading .count,
+  .dock-heading .add-menu {
+    display: none;
+  }
+  .native-add-tracks {
+    display: flex;
+    gap: 5px;
+  }
+  .native-add-tracks button {
+    min-height: 38px;
+    padding: 6px 8px;
+    gap: 3px;
+    font-size: 14px;
+    border: 0;
+    border-radius: 8px;
+    background: var(--chip);
+  }
+  .track-list {
+    display: flex;
+    flex-direction: row;
+    align-items: stretch;
+    gap: 10px;
+    overflow-x: auto;
+    scroll-snap-type: x proximity;
+    overscroll-behavior-x: contain;
+    touch-action: pan-x pan-y;
+    padding-bottom: 10px;
+    scrollbar-width: thin;
+  }
+  .track-item {
+    flex: 0 0 min(282px, calc(100vw - 62px));
+    min-width: min(282px, calc(100vw - 62px));
+    width: auto;
+    scroll-snap-align: start;
+    border: 1px solid var(--border);
+    border-top: 3px solid transparent;
+    background: var(--soft);
+    border-radius: 8px;
+  }
+  .track-item.selected {
+    background: var(--selected-surface);
+    border: 1px solid var(--border);
+    border-top: 3px solid var(--native-track-color);
+  }
+  .track-head {
+    padding: 8px 9px;
+  }
+  .track-select {
+    min-height: 40px;
+    gap: 6px;
+  }
+  .track-select > svg {
+    color: var(--native-track-color);
+  }
+  .track-select strong {
+    font-size: 15px;
+  }
+  .track-select small,
+  .track-footer,
+  .slider-field output {
+    color: var(--muted);
+    font-size: 12px;
+  }
+  .track-head .icon-button {
+    width: 36px;
+    min-width: 36px;
+    height: 40px;
+    min-height: 40px;
+  }
+  .track-head .icon-button.active {
+    background: var(--chip-selected);
+    color: var(--ink);
+    border-color: transparent;
+  }
+  .track-settings,
+  .track-item:not(.selected) .track-settings {
+    display: block;
+    padding: 10px 11px 0;
+    border-color: var(--border);
+  }
+  .track-name,
+  .instrument-select,
+  .slider-field,
+  .transpose-field {
+    font-size: 14px;
+    color: var(--ink);
+  }
+  .track-name input,
+  .instrument-select select {
+    min-height: 40px;
+    font-size: 16px;
+    background: var(--paper);
+    border-color: var(--border);
+  }
+  .slider-field > span {
+    min-width: 82px;
+  }
+  .transpose-field .icon-button {
+    width: 30px;
+    min-width: 30px;
+    height: 38px;
+    min-height: 38px;
+  }
+  .humanize-toggle {
+    min-height: 36px;
+    font-size: 14px;
+  }
+  .track-footer {
+    border-color: var(--border);
+  }
+  .track-footer .icon-button {
+    min-height: 40px;
+  }
+  .dock-actions button {
+    min-height: 44px;
+    font-size: 15px;
+    background: var(--chip);
+    border: 0;
+    border-radius: 8px;
+  }
+  .score-view {
+    padding: 7px 18px 12px;
+  }
+  .score-view .view-heading {
+    min-height: 40px;
+  }
+  .score-scroll {
+    max-height: 440px;
+    background: var(--paper);
+    border-color: var(--border);
+  }
+  .score-legend {
+    color: var(--muted);
+    font-size: 12px;
+  }
+  .audio-editor {
+    padding: 10px 18px;
+  }
+  .clip-file {
+    font-size: 12px;
+    color: var(--muted);
+  }
+  .waveform-wrap {
+    background: var(--paper);
+    border-color: var(--border);
+  }
+  .alignment-controls > label:first-child,
+  .alignment-controls .checkbox-label {
+    font-size: 13px;
+    color: var(--ink);
+  }
+  .alignment-controls input[type="number"] {
+    font-size: 16px;
+    width: 100px;
+    min-height: 40px;
+  }
+  .alignment-controls .icon-button {
+    min-height: 40px;
+    min-width: 34px;
+    width: 34px;
+  }
+  .app-footer {
+    padding: 12px 18px;
+    margin-top: 0;
+    border: 0;
+    font-size: 11px;
+    color: var(--muted);
+  }
+  .version {
+    color: inherit;
+  }
+  .modal {
+    color: var(--ink);
+    background: var(--paper);
+    border-color: var(--border);
+  }
+  .modal button {
+    min-height: 40px;
+    font-size: 14px;
+  }
+  .modal input:not([type="range"]),
+  .modal select {
+    font-size: 16px;
+  }
+  .modal .primary {
+    background: var(--accent);
+    border-color: var(--accent);
+    color: #fff;
+  }
+  .notation-rules span,
+  .project-file-row small {
+    color: var(--muted);
+  }
+  .update-bar {
+    background: var(--soft);
+    margin: 0;
+    padding: 8px 18px;
+  }
+  .toast {
+    font-size: 13px;
+  }
+}
+
+@media (max-width: 350px) {
+  .app-header,
+  .control-band,
+  .track-quick-selector,
+  .notation-editor,
+  .track-dock,
+  .score-view,
+  .audio-editor {
+    padding-left: 14px;
+    padding-right: 14px;
+  }
+  .view-tabs {
+    margin-left: 14px;
+    margin-right: 14px;
+  }
+  .project-row {
+    gap: 3px 6px;
+  }
+  .file-menu summary {
+    padding: 7px 8px;
+  }
+  .file-menu summary > svg {
+    display: none;
+  }
+  .project-title strong {
+    font-size: 16px;
+  }
+  .transport .icon-button {
+    min-width: 38px;
+    width: 38px;
+  }
+  .native-add-tracks button {
+    padding: 6px;
+    font-size: 13px;
+  }
+  .section-row > .icon-button {
+    min-width: 30px;
+    width: 30px;
+  }
+  .transport-position > output {
+    font-size: 9px;
+  }
+}
+
+@media (max-width: 760px) and (prefers-color-scheme: dark) {
+  :root {
+    color: #eee3dc;
+    background: #272524;
+    --ink: #eee3dc;
+    --paper: #272524;
+    --soft: #302c29;
+    --border: #4a4039;
+    --muted: #b4a398;
+    --accent: #cc896f;
+    --coral: #d49278;
+    --chip: #403832;
+    --chip-selected: #5a4538;
+    --selected-surface: #3b322d;
+    --segment: #3b3837;
+    --segment-selected: #686363;
+  }
+  .transport .play-button {
+    background: #ad624c;
+  }
+  .toast {
+    color: #272524;
+    background: #eee3dc;
+  }
+}
+
+/* iOS EditorView/TopControlPanel/VibePalette, with union features retained. */
+.mobile-button-label {
+  display: none;
+}
+@media (max-width: 760px) {
+  :root {
+    --paper: #fff9f0;
+    --soft: #fff3e3;
+    --border: #e7cdb8;
+    --ink: #5c4735;
+    --muted: #8c725a;
+    --accent: #cd866f;
+    --chip: #f0d8c2;
+    --chip-selected: #e6b59e;
+    --selected-surface: #f3d9c6;
+    color: var(--ink);
+    background: #fffbf5;
+  }
+  .studio-shell {
+    padding: calc(14px + env(safe-area-inset-top)) 12px
+      calc(8px + env(safe-area-inset-bottom));
+    background: linear-gradient(#fffbf5, #fdf2e7 50%, #f7e8d7);
+    min-height: 100dvh;
+  }
+  .top-control-card,
+  .editor-panel,
+  .track-dock {
+    background: var(--paper);
+    box-shadow: 0 4px 10px rgb(0 0 0 / 8%);
+    border: 0;
+    border-radius: 20px;
+  }
+  .top-control-card {
+    border-radius: 16px;
+  }
+  .app-header {
+    padding: 8px 10px 6px;
+  }
+  .app-header .brand > span {
+    color: #b8654f;
+    letter-spacing: 1.2px;
+  }
+  .header-status .autosave {
+    max-width: 90px;
+    text-align: right;
+  }
+  .control-band {
+    padding: 0 10px 8px;
+    border: 0;
+    background: transparent;
+  }
+  .workspace {
+    gap: 12px;
+    padding-top: 12px;
+  }
+  .track-quick-selector {
+    padding: 6px 10px;
+  }
+  .track-quick-selector svg {
+    display: none;
+  }
+  .view-tabs {
+    margin: 0 10px 6px;
+  }
+  .notation-editor,
+  .score-view,
+  .audio-editor,
+  .track-dock {
+    padding: 12px;
+  }
+  .file-menu summary {
+    min-height: 44px;
+    padding: 7px 10px;
+  }
+  .file-menu summary > svg {
+    display: none;
+  }
+  .transport {
+    gap: 6px;
+  }
+  .transport .icon-button {
+    width: auto;
+    min-width: 48px;
+    min-height: 44px;
+    padding: 6px 8px;
+    font-size: 14px;
+    font-weight: 600;
+  }
+  .transport .icon-button > svg,
+  .notation-editor .view-heading > .icon-button > svg {
+    display: none;
+  }
+  .mobile-button-label {
+    display: inline;
+    white-space: nowrap;
+  }
+  .transport .play-button {
+    background: var(--accent);
+  }
+  .transport .play-button[aria-label="暂停"] {
+    background: #b28b46;
+  }
+  .transport .icon-button:last-child {
+    background: #c86b60;
+    color: #fff;
+  }
+  .transport .icon-button:last-child:disabled {
+    background: #e5b1a9;
+    opacity: 0.6;
+  }
+  .notation-editor .view-heading > .icon-button {
+    width: auto;
+    min-width: 60px;
+    min-height: 44px;
+    padding: 6px 10px;
+  }
+  .section-tabs button,
+  .section-row > .icon-button,
+  .track-quick-selector button,
+  .token-key,
+  .native-add-tracks button {
+    min-height: 44px;
+  }
+  .project-context {
+    flex-direction: column;
+    gap: 4px;
+  }
+  .notation-tools .text-command,
+  .import-humming {
+    min-height: 44px;
+  }
+  .notation-input {
+    background: transparent;
+  }
+  .success-text {
+    color: #4fa67b;
+  }
+  .modal.modal-sheet {
+    position: fixed;
+    inset: auto 0 0;
+    margin: 0 auto;
+    width: 100%;
+    max-width: 760px;
+    max-height: calc(100dvh - max(24px, env(safe-area-inset-top)));
+    border: 0;
+    border-radius: 20px 20px 0 0;
+    padding-bottom: calc(20px + env(safe-area-inset-bottom));
+    background: var(--paper);
+    overflow-y: auto;
+  }
+  .modal-sheet > header {
+    padding-top: 14px;
+  }
+  .modal-sheet::before {
+    content: "";
+    display: block;
+    width: 36px;
+    height: 5px;
+    border-radius: 5px;
+    margin: -4px auto 6px;
+    background: var(--muted);
+    opacity: 0.45;
+  }
+  .modal-alert {
+    border-radius: 16px;
+    max-width: min(340px, calc(100vw - 32px));
+  }
+  .modal button {
+    min-height: 44px;
+  }
+  .toast {
+    color: #fff;
+    background: rgb(0 0 0 / 78%);
+    border-radius: 10px;
+  }
+}
+@media (max-width: 760px) and (prefers-color-scheme: dark) {
+  :root {
+    --paper: #2a2320;
+    --soft: #302823;
+    --border: #3e3530;
+    --ink: #e8d5c5;
+    --muted: #a89080;
+    --accent: #d49278;
+    --chip: #3d322a;
+    --chip-selected: #5a4538;
+    --selected-surface: #4a3d35;
+    background: #1a1614;
+  }
+  .studio-shell {
+    background: linear-gradient(#1a1614, #211c18 50%, #28211b);
+  }
+  .app-header .brand > span {
+    color: #c47058;
+  }
+  .transport .play-button {
+    background: var(--accent);
+  }
+  .transport .icon-button:last-child:disabled {
+    background: #6b3f38;
+  }
+  .success-text {
+    color: #5ab888;
+  }
+  .toast {
+    color: #fff;
+    background: rgb(0 0 0 / 78%);
+  }
+}

@@ -8,6 +8,8 @@
 captures/
 .DS_Store
 **/node_modules/
+**/dist/
+*.tsbuildinfo
 tools/humming-lab/server/uploads/*
 tools/humming-lab/server/data/db.json
 !tools/humming-lab/server/uploads/.gitkeep
@@ -29,3 +31,7 @@ screenshots/
 
 # Netlify
 .netlify/
+app-pwa/vite.config.js
+app-pwa/vite.config.d.ts
+app-pwa/test-results/
+app-pwa/playwright-report/
